@@ -667,10 +667,10 @@ function renderDays(){
     div.innerHTML=`<h4>${DAYS[d]} ${dd.getDate()}</h4>`+cards.map(s=>{
       const P=s.texts.map(parse),hint=P.some(p=>p.hint);
       const iso=`${dd.getFullYear()}-${String(dd.getMonth()+1).padStart(2,'0')}-${String(dd.getDate()).padStart(2,'0')}`;
-      const ch=!PERF&&CHANGES.find(c=>c.date===iso&&c.s===s.s&&(!c.slot||c.slot===s.slot)&&(!c.grp||!s.grp||c.grp===s.grp));
+      const ch=PERF?CHANGES.find(c=>c.jg==='perf'&&c.date===iso&&(!c.s||c.s===s.s)):CHANGES.find(c=>!c.jg&&c.date===iso&&c.s===s.s&&(!c.slot||c.slot===s.slot)&&(!c.grp||!s.grp||c.grp===s.grp));
       let ci=PERF?(JS.find(c=>c.d===s.d&&c.s===s.s)||{}):CRENEAUX[`${s.key}-${s.lvl}`]||CRENEAUX[s.key]||{};
       if(ch&&!ch.off)ci={...ci,...(ch.h?{h:ch.h}:{}),...(ch.coach?{coach:ch.coach}:{}),...(ch.lieu?{lieu:ch.lieu}:{})};
-      const chg=ch?`<div class="chg${ch.off?' off':''}">${ch.off?'Séance annulée':'Changement'}${ch.msg?' · '+esc(ch.msg):''}</div>`:'';
+      const chg=ch?`<div class="chg${ch.off?' off':''}">${ch.off?'Séance annulée':'Changement'}${ch.nsp&&!ch.off?' · '+esc(ch.nsp):''}${ch.msg?' · '+esc(ch.msg):''}</div>`:'';
       const coach=ci.coach||(hint&&!PERF?'Maxime':''),where=ci.lieu||(PERF?'':lieu(s,week));
       const lv=s.grp?`<span class="lv">${esc(s.grp)}</span>`:'';
       const auto=s.auto||(!PERF&&(s.s==='bike'||(s.s==='run'&&(s.d===6||s.d===0))));
@@ -696,7 +696,12 @@ function renderJeunes(out,m,today){
     if(!items.length)return;
     const dd=new Date(m);dd.setDate(m.getDate()+(d+6)%7);
     const div=document.createElement('div');div.className='day'+(d===today&&isCur?' today':'');
-    div.innerHTML=`<h4>${DAYS[d]} ${dd.getDate()}</h4>`+items.map(c=>`<div class="slot" style="--c:var(${SPORT[c.s][1]})"><div class="sinfo">${c.h?`<time>${esc(c.h)}</time>`:'<span class="tbd">Horaire à préciser</span>'}${c.coach?`<span class="coach">${esc(c.coach)}</span>`:'<span class="tbd">Entraîneur à préciser</span>'}${c.lieu?`<span class="place">${esc(c.lieu)}</span>`:''}</div><div class="sh"><span class="tag">${esc(c.sp||SPORT[c.s][0])}</span></div>${c.msg?`<b>${esc(c.msg)}</b>`:''}</div>`).join('');
+    // Changement ponctuel (onglet « Changements », colonne Groupe) : horaire, entraîneur, lieu, discipline ou annulation pour ce jour-là.
+    const iso=isoD(dd);
+    div.innerHTML=`<h4>${DAYS[d]} ${dd.getDate()}</h4>`+items.map(c0=>{const ch=CHANGES.find(x=>x.jg===grp&&x.date===iso&&(!x.s||x.s===c0.s));
+      const c=ch&&!ch.off?{...c0,...(ch.h?{h:ch.h}:{}),...(ch.coach?{coach:ch.coach}:{}),...(ch.lieu?{lieu:ch.lieu}:{}),...(ch.nsp?{sp:ch.nsp,s:ch.ns||c0.s}:{})}:c0;
+      const chg=ch?`<div class="chg${ch.off?' off':''}">${ch.off?'Séance annulée':'Changement'}${ch.msg?' · '+esc(ch.msg):''}</div>`:'';
+      return `<div class="slot${ch&&ch.off?' cancel':''}" style="--c:var(${SPORT[c.s][1]})">${chg}<div class="sinfo">${c.h?`<time>${esc(c.h)}</time>`:'<span class="tbd">Horaire à préciser</span>'}${c.coach?`<span class="coach">${esc(c.coach)}</span>`:'<span class="tbd">Entraîneur à préciser</span>'}${c.lieu?`<span class="place">${esc(c.lieu)}</span>`:''}</div><div class="sh"><span class="tag">${esc(c.sp||SPORT[c.s][0])}</span></div>${c.msg?`<b>${esc(c.msg)}</b>`:''}</div>`}).join('');
     if(isCur&&ORD.indexOf(d)<ti){if(!pastBox){pastBox=document.createElement('details');pastBox.className='pastdays';pastBox.innerHTML='<summary>Plus tôt cette semaine</summary>'}pastBox.appendChild(div)}else out.appendChild(div)});
   if(pastBox)out.appendChild(pastBox);
 }

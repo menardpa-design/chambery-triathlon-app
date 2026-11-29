@@ -6,7 +6,7 @@ Usage : python3 -I update_planning.py plan.xlsx page.html      (relit le Sheet)
 Remplace les lignes `const WEEKS=...;`, `const SEASON=...;`, `const CRSHEET=...;` et `const CHANGES=...;` de la page,
 sans toucher au reste (CRENEAUX de base, EXTRA, RACES, lieux, etc.).
 Onglet « Créneaux » (facultatif) : Jour | Sport | Moment | Horaire | Entraîneur | Lieu  → remplace l'horaire, l'entraîneur ou le lieu habituels.
-Onglet « Changements » (facultatif) : Date | Sport | Moment | Statut | Entraîneur | Horaire | Lieu | Message
+Onglet « Changements » (facultatif) : Date | Sport | Moment | Statut | Entraîneur | Horaire | Lieu | Message | Groupe | Nouvelle discipline
   → une ligne par séance d'une date précise ; Statut « Annulé » barre la séance, sinon les cases remplies remplacent celles du créneau.
 Séances : la semaine précédente, la semaine en cours et la suivante sont publiées ; l'app n'affiche
 la suivante qu'à partir du vendredi (demande de Paul, 2026-11-09) ;
@@ -161,7 +161,7 @@ def tab(wb, name, exclude=None):
     head = [norm(c) for c in rows[hi]]
     col = lambda *ks: next((i for i, h in enumerate(head) if any(h.startswith(k) for k in ks)), None)
     C = {k: col(*ks) for k, ks in {'grp': ('groupe',), 'per': ('periode', 'saison'), 'jour': ('jour',), 'date': ('date',), 'sport': ('sport', 'seance', 'activite'), 'moment': ('moment', 'creneau'),
-         'h': ('horaire', 'heure'), 'coach': ('entraineur', 'coach'), 'lieu': ('lieu',), 'statut': ('statut', 'etat'), 'msg': ('message', 'commentaire', 'info', 'remarque')}.items()}
+         'h': ('horaire', 'heure'), 'coach': ('entraineur', 'coach'), 'lieu': ('lieu',), 'statut': ('statut', 'etat'), 'msg': ('message', 'commentaire', 'info', 'remarque'), 'nsp': ('nouvelle', 'nouveau')}.items()}
     get = lambda r, k: (r[C[k]] if C[k] is not None and C[k] < len(r) else None)
     return [{k: get(r, k) for k in C} for r in rows[hi + 1:] if any(norm(c) for c in r)]
 
@@ -244,10 +244,15 @@ def changes_from(wb):
     today = datetime.datetime.now(ZoneInfo('Europe/Paris')).date(); out = []
     for r in rows:
         dt = date_of(r['date'], today); s, g = sport_of(r['sport'])
-        if not dt or not s or dt < today - datetime.timedelta(days=7):
+        # Colonne « Groupe » (Paul, 2026-11-29) : M&M's / Avenir / Espoir Perf → changement d'un créneau jeunes (clé jg) ; vide = adultes.
+        jg = next((code for k, code in JEUNES if k in norm(r['grp']).replace("'", '').replace(' ', '')), None)
+        if not dt or not (s or jg) or dt < today - datetime.timedelta(days=7):
             continue
-        c = {'date': dt.isoformat(), 's': s, 'slot': moment_of(r['moment']) if s == 'swim' else ''}
-        if g: c['grp'] = GRP[g][1]
+        c = {'date': dt.isoformat(), 's': s or '', 'slot': moment_of(r['moment']) if s == 'swim' and not jg else ''}
+        if jg: c['jg'] = jg
+        elif g: c['grp'] = GRP[g][1]
+        # Colonne « Nouvelle discipline » : remplace la discipline du créneau ce jour-là
+        if txt(r['nsp']): c['nsp'] = txt(r['nsp']); c['ns'] = sport_of(r['nsp'])[0] or 'other'
         if norm(r['statut']).startswith('annul'): c['off'] = 1
         c.update({k: txt(r[k]) for k in ('coach', 'h', 'lieu', 'msg') if txt(r[k])})
         out.append(c)
