@@ -630,7 +630,7 @@ document.getElementById('wPrev').onclick=()=>{const i=wkKeys.indexOf(week);if(i>
 document.getElementById('wNext').onclick=()=>{const i=wkKeys.indexOf(week);if(i<wkKeys.length-1){week=wkKeys[i+1];renderDays()}};
 const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const SLOTORD={Matin:0,Midi:1,Soir:2,'':3},SPORTORD={swim:0,bike:1,run:2,other:3};
-// Adultes : le jeudi soir, une séance de course à pied au seuil se fait au Parc de covoiturage des Barillettes (Paul, 2026-11-29)
+// Adultes : le jeudi soir, une séance de course à pied au seuil ou en fartlek se fait au Parc de covoiturage des Barillettes (Paul, 2026-11-29)
 const SEUIL_LIEU='Parc de covoiturage des Barillettes';
 function renderDays(){
   const M=["janv","févr","mars","avr","mai","juin","juil","août","sept","oct","nov","déc"];
@@ -673,7 +673,7 @@ function renderDays(){
       let ci=PERF?(JS.find(c=>c.d===s.d&&c.s===s.s)||{}):CRENEAUX[`${s.key}-${s.lvl}`]||CRENEAUX[s.key]||{};
       if(ch&&!ch.off)ci={...ci,...(ch.h?{h:ch.h}:{}),...(ch.coach?{coach:ch.coach}:{}),...(ch.lieu?{lieu:ch.lieu}:{})};
       const chg=ch?`<div class="chg${ch.off?' off':''}">${ch.off?'Séance annulée':'Changement'}${ch.nsp&&!ch.off?' · '+esc(ch.nsp):''}${ch.msg?' · '+esc(ch.msg):''}</div>`:'';
-      const coach=ci.coach||(hint&&!PERF?'Maxime':''),where=(!PERF&&s.s==='run'&&s.d===4&&!(ch&&ch.lieu)&&/seuil/i.test(s.texts.join(' '))?SEUIL_LIEU:'')||ci.lieu||(PERF?'':lieu(s,week));
+      const coach=ci.coach||(hint&&!PERF?'Maxime':''),where=(!PERF&&s.s==='run'&&s.d===4&&!(ch&&ch.lieu)&&/seuil|fartl?ek/i.test(s.texts.join(' '))?SEUIL_LIEU:'')||ci.lieu||(PERF?'':lieu(s,week));
       const lv=s.grp?`<span class="lv">${esc(s.grp)}</span>`:'';
       const auto=s.auto||(!PERF&&(s.s==='bike'||(s.s==='run'&&(s.d===6||s.d===0))));
       const head=PERF&&!auto&&!ci.h&&!coach&&!where?'':auto?'<div class="sinfo"><span class="auto">En autonomie</span></div>':`<div class="sinfo">${ci.h?`<time>${esc(ci.h)}</time>`:'<span class="tbd">Horaire à préciser</span>'}${coach?`<span class="coach">${esc(coach)}</span>`:'<span class="tbd">Entraîneur à préciser</span>'}${where?`<span class="place">${esc(where)}</span>`:''}</div>`;
