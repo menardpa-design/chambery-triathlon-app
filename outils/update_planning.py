@@ -254,6 +254,8 @@ def changes_from(wb):
         # Colonne « Nouvelle discipline » : remplace la discipline du créneau ce jour-là
         if txt(r['nsp']): c['nsp'] = txt(r['nsp']); c['ns'] = sport_of(r['nsp'])[0] or 'other'
         if norm(r['statut']).startswith('annul'): c['off'] = 1
+        # Statut « En autonomie » (Paul, 2026-12-16, vacances) : séance maintenue sans encadrement, contenu conservé.
+        elif 'autonom' in norm(r['statut']): c['auto'] = 1
         c.update({k: txt(r[k]) for k in ('coach', 'h', 'lieu', 'msg') if txt(r[k])})
         out.append(c)
     return out
