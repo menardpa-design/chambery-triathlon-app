@@ -735,19 +735,19 @@ renderDays();
 // Source : Sheet « Courses phares/code de rémise ». Raidlight et Vercorsman : déjà ouvertes au 29/10.
 const COURSES=[
   {date:"2026-11-29",t:"Bourget Xpress",f:"5 et 10 km",k:"club",noins:true},
-  {date:"2027-01-30",t:"Raidlight Winter Trail",f:"Trail · 9, 14, 18, 22 et 30 km · St Pierre de Chartreuse",k:"phare",open:"2026-10-29",url:"",code:""},
-  {date:"2027-03-21",t:"10 km d'Aix-les-Bains",f:"10 km",k:"club",open:"2026-11-23",from:"2026-11-23T16:00:00+01:00",nocode:true,info:"70 places réservées pour le club, à prendre avant le 15 décembre",url:"https://in.njuko.com/10-km-daix-les-bains-by-credit-mutuel-2027/join-group-set/6b016e7571e9b9d9098a4d52/s4CBrlFi0ZRk48NC5ya4TTKH633E78pOHmO1dWnICUH/6af2e83d9c2f200b83d5c944",code:""},
-  {date:"2027-04-04",t:"Entrelacs Run and Trail (ERAT)",f:"Trail · 13, 23, 42 et 61 km · courses jeunes",k:"phare",url:"",code:""},
-  {date:"2027-04-04",t:"Foulées de Villeurbanne",f:"5, 10 et 20 km",k:"club",url:"",code:""},
-  {date:"2027-04-04",t:"Triathlon de Saint-Marcellin",f:"Triathlon local · S en équipe de 3 à 5 ou en relais, XS · courses jeunes",k:"phare",url:"",code:""},
-  {date:"2027-05-15",t:"Bivwak",f:"Raid orientation · parcours facile à très difficile",k:"club",url:"",code:""},
+  {date:"2027-01-30",t:"Raidlight Winter Trail",nocode:true,site:"https://raidlight-wintertrail.com/",f:"Trail · 9, 14, 18, 22 et 30 km · St Pierre de Chartreuse",k:"phare",open:"2026-10-29",url:"",code:""},
+  {date:"2027-03-21",t:"10 km d'Aix-les-Bains",closed:true,site:"https://10kmaixlesbains.fr/",f:"10 km",k:"club",open:"2026-11-23",from:"2026-11-23T16:00:00+01:00",nocode:true,info:"70 places réservées pour le club, à prendre avant le 15 décembre",url:"https://in.njuko.com/10-km-daix-les-bains-by-credit-mutuel-2027/join-group-set/6b016e7571e9b9d9098a4d52/s4CBrlFi0ZRk48NC5ya4TTKH633E78pOHmO1dWnICUH/6af2e83d9c2f200b83d5c944",code:""},
+  {date:"2027-04-04",t:"Entrelacs Run and Trail (ERAT)",site:"https://www.entrelacsrunandtrail.com/",f:"Trail · 13, 23, 42 et 61 km · courses jeunes",k:"phare",url:"",code:""},
+  {date:"2027-04-04",t:"Foulées de Villeurbanne",site:"https://www.osvilleurbanne.com/les-foulees-de-villeurbanne/",f:"5, 10 et 20 km",k:"club",url:"",code:""},
+  {date:"2027-04-04",t:"Triathlon de Saint-Marcellin",site:"https://triathlondupaysdesaintmarcellin.fr/",f:"Triathlon local · S en équipe de 3 à 5 ou en relais, XS · courses jeunes",k:"phare",url:"",code:""},
+  {date:"2027-05-15",t:"Bivwak",site:"https://obivwak.net/",f:"Raid orientation · parcours facile à très difficile",k:"club",url:"",code:""},
   {date:"2027-05-29",approx:"fin mai",t:"Triathlon de la Combe de Savoie",f:"Triathlon local · S, M/L (en individuel ou en relais) · courses jeunes",k:"phare",url:"",code:""},
   {date:"2027-06-26",t:"Triathlon d'Embrun",f:"Longue distance · XS, S, M, L, XL · relais en M et L",k:"phare",open:"2026-12-01",pre:7,url:"https://www.embruntriathlon.com/",code:"CHAMBERY27",remise:"-10 %"},
-  {date:"2027-07-04",t:"XTERRA France",f:"Cross triathlon · S et M · Gérardmer",k:"club",open:"2026-12-02",url:"",code:""},
-  {date:"2027-08-21",t:"Vercorsman",f:"Longue distance · S, M, L, XL · relais en M · courses jeunes",k:"phare",open:"2026-10-29",url:"https://in.njuko.com/vercorsman-20271789739921036/join-group-set/6afec0db9f96a192b016df5d/4tWlaTv9IWfNzaeCDlGTaSHazt0O7nni8HTkmVPcQCB/6aad439874fb34492b3cd8c5",code:"CHAMBERY5-CODE",remise:"-5 %"},
-  {date:"2027-09-05",t:"Triathlon d'Aix-les-Bains",f:"Triathlon local · M (en individuel ou en relais), aquathlon S · courses jeunes",k:"phare",url:"",code:""},
+  {date:"2027-07-04",t:"XTERRA France",site:"https://xterraplanet.com/france",f:"Cross triathlon · S et M · Gérardmer",k:"club",open:"2026-12-02",url:"",code:""},
+  {date:"2027-08-21",t:"Vercorsman",site:"http://vercorsman.com/",f:"Longue distance · S, M, L, XL · relais en M · courses jeunes",k:"phare",open:"2026-10-29",url:"https://in.njuko.com/vercorsman-20271789739921036/join-group-set/6afec0db9f96a192b016df5d/4tWlaTv9IWfNzaeCDlGTaSHazt0O7nni8HTkmVPcQCB/6aad439874fb34492b3cd8c5",code:"CHAMBERY5-CODE",remise:"-5 %"},
+  {date:"2027-09-05",t:"Triathlon d'Aix-les-Bains",site:"https://www.triathlon-aixlesbains.com/",f:"Triathlon local · M (en individuel ou en relais), aquathlon S · courses jeunes",k:"phare",url:"",code:""},
   {date:"2027-09-26",t:"Trail du Petit Saint-Bernard",f:"Trail · de 5 à 103 km",k:"club",open:"2026-12-01",url:"https://traildupetitsaintbernard.fr/",code:"",remise:"-15 %"},
-  {date:"2027-09-27",t:"Nature Man Var",f:"Triathlon",k:"club",url:"",code:""},
+  {date:"2027-09-27",t:"Nature Man Var",site:"https://natureman-var.fr/",f:"Triathlon",k:"club",url:"",code:""},
 ];
 // from = heure à partir de laquelle la course affiche ses inscriptions (lien, rappel) ; avant, rien n'apparaît.
 COURSES.forEach(c=>{if(c.from&&new Date()<new Date(c.from)){c.url='';delete c.open;delete c.info;delete c.nocode}});
@@ -780,8 +780,9 @@ function renderCourses(){
   document.getElementById('clist').innerHTML=list.map(c=>{const dt=new Date(c.date+'T00:00:00'),n=Math.round((dt-now)/864e5);
     const cd=n<0?'Passée':n===0?"Aujourd'hui":(c.approx?'~':'')+`J-${n}`;
     const op=c.open&&n>=0?(c.open<=iso(now)?'<em class="open">Inscriptions ouvertes</em>':`<em>Inscriptions le ${fmtO(c.open)}</em>`):'';
-    const ins=c.noins?'':op+(c.url?`<a href="${c.url}" target="_blank" rel="noopener">S'inscrire</a>`:'<em>Lien d\'inscription à venir</em>')
-      +(c.code?`<code title="Code promo">${c.code}</code>`+(c.remise?`<em class="open">${c.remise}</em>`:''):(c.nocode?'<em>Pas de code promo</em>':'<em>Code promo à venir</em>'));
+    const site=c.site?`<a href="${c.site}" target="_blank" rel="noopener">Site de la course</a>`:'';
+    const ins=c.noins?'':c.closed&&n>=0?site+'<em>Inscriptions closes</em>':site+op+(c.url?`<a href="${c.url}" target="_blank" rel="noopener">S'inscrire</a>`:(c.site?'':'<em>Lien d\'inscription à venir</em>'))
+      +(c.closed&&n>=0?'':c.code?`<code title="Code promo">${c.code}</code>`+(c.remise?`<em class="open">${c.remise}</em>`:''):(c.nocode?'<em>Pas de code promo</em>':'<em>Code promo à venir</em>'));
     return `<div class="race${n<0?' past':''}${c.k==='phare'?' key':''}"><div class="d">${c.approx?`<strong class="ap">${c.approx}</strong><small>${dt.getFullYear()}</small>`:`<strong>${dt.getDate()}</strong><small>${M[dt.getMonth()]} ${String(dt.getFullYear()).slice(2)}</small>`}</div><div><span class="tag" style="--c:var(--muted)">${c.k==='phare'?'Course phare':'Course club'}</span><b>${c.t}</b><span>${c.f}</span>${c.info?`<span>${c.info}</span>`:''}<div class="ins">${ins}${n>=0?`<button type="button" class="cal" data-c="${COURSES.indexOf(c)}">📅 Agenda</button>`:''}</div></div><div class="cd">${cd}</div></div>`}).join('');
 }
 renderCourses();
