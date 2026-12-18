@@ -604,7 +604,9 @@ const curW=isoWeek(new Date());
 // Semaines visibles : la précédente, celle en cours, et la suivante à partir du vendredi (heure de Paris)
 const nowParis=new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Paris'}));
 const wkShift=n=>{const d=new Date(nowParis);d.setDate(d.getDate()+7*n);return isoWeek(d)};
-const wkAllow=[wkShift(-1),curW].concat([5,6,0].includes(nowParis.getDay())?[wkShift(1)]:[]);
+// Semaines masquées tant qu'elles ne sont pas la semaine en cours (Paul, 2026-12-18 : « rend invisible la semaine pro »).
+const WK_HIDE=[52];
+const wkAllow=[wkShift(-1),curW].concat([5,6,0].includes(nowParis.getDay())?[wkShift(1)]:[]).filter(w=>w===curW||!WK_HIDE.includes(w));
 const wkAll=Object.keys({...WEEKS,...WEEKS_PERF}).map(Number).sort((a,b)=>(a<36)-(b<36)||a-b),wkOk=wkAll.filter(w=>wkAllow.includes(w)),wkKeys=wkOk.length?wkOk:wkAll;
 week=wkKeys.includes(curW)?curW:wkKeys.reduce((a,b)=>Math.abs(b-curW)<Math.abs(a-curW)?b:a);
 const fWrap=document.getElementById('filters');
