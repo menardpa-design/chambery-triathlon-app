@@ -624,6 +624,11 @@ const WK_HIDE=[52];
 const wkAllow=[wkShift(-1),curW].concat([5,6,0].includes(nowParis.getDay())?[wkShift(1)]:[]).filter(w=>w===curW||!WK_HIDE.includes(w));
 // Semaines sans aucun créneau, juste un message en haut, pour tous les groupes (Paul, 2026-12-18 : vacances de Noël).
 const WK_VAC={52:'Vacances de Noël',53:'Vacances de Noël'};
+// Seuls créneaux de ces semaines (Paul, 2026-12-18) : Espoir Perf uniquement. d = jour (1 = lundi).
+const VAC_SLOTS=[
+  {g:'perf',d:1,s:'swim',h:'17h30 – 18h30',lieu:'Piscine Buisson rond · entrée par les vestiaires publics',t:'Technique / vitesse',x:'Contenu de séance adapté en fonction du nombre et du niveau des personnes présentes.\nInscription obligatoire via le sondage.'},
+  {g:'perf',d:2,s:'run',h:'19h – 20h30',lieu:'Stade Mas Barral',t:'Séance piste',x:''},
+  {g:'perf',d:3,s:'swim',h:'17h30 – 18h30',lieu:'Piscine Buisson rond · entrée par les vestiaires publics',t:'Technique / vitesse',x:'Contenu de séance adapté en fonction du nombre et du niveau des personnes présentes.\nInscription obligatoire via le sondage.'}];
 const wkAll=[...new Set(Object.keys({...WEEKS,...WEEKS_PERF,...WK_VAC}).map(Number))].sort((a,b)=>(a<36)-(b<36)||a-b),wkOk=wkAll.filter(w=>wkAllow.includes(w)),wkKeys=wkOk.length?wkOk:wkAll;
 week=wkKeys.includes(curW)?curW:wkKeys.reduce((a,b)=>Math.abs(b-curW)<Math.abs(a-curW)?b:a);
 const fWrap=document.getElementById('filters');
@@ -640,7 +645,12 @@ function renderDays(){
   document.getElementById('wLabel').innerHTML=`<b>Semaine ${week}</b><span>${m.getDate()} ${M[m.getMonth()]} – ${e.getDate()} ${M[e.getMonth()]}${week===curW?' · en cours':''}</span>`;
   document.getElementById('wPrev').disabled=week===wkKeys[0];document.getElementById('wNext').disabled=week===wkKeys[wkKeys.length-1];
   const today=new Date().getDay(),out=document.getElementById('days');out.innerHTML='';
-  if(WK_VAC[week]){fWrap.style.display='none';out.innerHTML=`<div class="soon"><h2>🎄 ${WK_VAC[week]} 🎄</h2><p>Pas de créneau club cette semaine.</p></div>`;return}
+  if(WK_VAC[week]){fWrap.style.display='none';
+    const vs=VAC_SLOTS.filter(v=>v.g===grp),DN=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+    out.innerHTML=`<div class="soon"><h2>🎄 ${WK_VAC[week]} 🎄</h2><p>${vs.length?'Seuls créneaux encadrés cette semaine :':'Pas de créneau club cette semaine.'}</p></div>`+vs.map(v=>{
+      const dd=new Date(m);dd.setDate(m.getDate()+(v.d+6)%7);
+      return `<div class="day${v.d===today&&week===curW?' today':''}"><h4>${DN[v.d]} ${dd.getDate()}</h4><div class="slot" style="--c:var(${SPORT[v.s][1]})"><div class="sinfo"><time>${esc(v.h)}</time><span class="place">${esc(v.lieu)}</span></div><div class="sh"><span class="tag">${SPORT[v.s][0]}</span></div>${v.x?`<details open><summary>${esc(v.t)}</summary><pre>${esc(v.x)}</pre></details>`:`<b>${esc(v.t)}</b>`}</div></div>`}).join('');
+    return}
   const PERF=grp==='perf';
   fWrap.style.display=grp==='adulte'||PERF?'':'none';
   if(grp==='mms'||grp==='avenir'){renderJeunes(out,m,today);return}
