@@ -620,7 +620,7 @@ const curW=isoWeek(new Date());
 const nowParis=new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Paris'}));
 const wkShift=n=>{const d=new Date(nowParis);d.setDate(d.getDate()+7*n);return isoWeek(d)};
 // Semaines masquées tant qu'elles ne sont pas la semaine en cours (Paul, 2026-12-18 : « rend invisible la semaine pro »).
-const WK_HIDE=[52];
+const WK_HIDE=[];
 const wkAllow=[wkShift(-1),curW].concat([5,6,0].includes(nowParis.getDay())?[wkShift(1)]:[]).filter(w=>w===curW||!WK_HIDE.includes(w));
 // Semaines sans aucun créneau, juste un message en haut, pour tous les groupes (Paul, 2026-12-18 : vacances de Noël).
 const WK_VAC={52:'Vacances de Noël',53:'Vacances de Noël'};
@@ -634,6 +634,8 @@ const VAC_SLOTS=[
   {g:'perf',d:3,s:'swim',h:'17h30 – 18h30',lieu:'Piscine Buisson rond · entrée par les vestiaires publics',t:'Technique / vitesse',x:'Contenu de séance adapté en fonction du nombre et du niveau des personnes présentes.\nInscription obligatoire via le sondage.'},
   {g:'adulte',d:1,s:'swim',h:'18h30 – 19h30',lieu:'Piscine Buisson rond · entrée par les vestiaires publics',t:'Technique / vitesse',x:'Contenu de séance adapté en fonction du nombre et du niveau des personnes présentes.\nInscription obligatoire via le sondage !'},
   {g:'adulte',d:3,s:'swim',h:'18h30 – 19h30',lieu:'Piscine Buisson rond · entrée par les vestiaires publics',t:'Technique / vitesse',x:'Contenu de séance adapté en fonction du nombre et du niveau des personnes présentes.\nInscription obligatoire via le sondage !'}];
+// Semaines de vacances publiques à l'avance (Paul, 2026-12-18 : « mettre en public les deux semaines »), jusqu'à la reprise du 4 janvier.
+if(nowParis<new Date(2027,0,4))Object.keys(WK_VAC).map(Number).forEach(w=>{if(!wkAllow.includes(w))wkAllow.push(w)});
 const wkAll=[...new Set(Object.keys({...WEEKS,...WEEKS_PERF,...WK_VAC}).map(Number))].sort((a,b)=>(a<36)-(b<36)||a-b),wkOk=wkAll.filter(w=>wkAllow.includes(w)),wkKeys=wkOk.length?wkOk:wkAll;
 week=wkKeys.includes(curW)?curW:wkKeys.reduce((a,b)=>Math.abs(b-curW)<Math.abs(a-curW)?b:a);
 const fWrap=document.getElementById('filters');
