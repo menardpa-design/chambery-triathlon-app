@@ -622,7 +622,9 @@ const wkShift=n=>{const d=new Date(nowParis);d.setDate(d.getDate()+7*n);return i
 // Semaines masquées tant qu'elles ne sont pas la semaine en cours (Paul, 2026-12-18 : « rend invisible la semaine pro »).
 const WK_HIDE=[52];
 const wkAllow=[wkShift(-1),curW].concat([5,6,0].includes(nowParis.getDay())?[wkShift(1)]:[]).filter(w=>w===curW||!WK_HIDE.includes(w));
-const wkAll=Object.keys({...WEEKS,...WEEKS_PERF}).map(Number).sort((a,b)=>(a<36)-(b<36)||a-b),wkOk=wkAll.filter(w=>wkAllow.includes(w)),wkKeys=wkOk.length?wkOk:wkAll;
+// Semaines sans aucun créneau, juste un message en haut, pour Adultes, M&M's et Avenir (Paul, 2026-12-18 : vacances de Noël ; Espoir Perf garde ses séances).
+const WK_VAC={52:'Vacances de Noël',53:'Vacances de Noël'};
+const wkAll=[...new Set(Object.keys({...WEEKS,...WEEKS_PERF,...WK_VAC}).map(Number))].sort((a,b)=>(a<36)-(b<36)||a-b),wkOk=wkAll.filter(w=>wkAllow.includes(w)),wkKeys=wkOk.length?wkOk:wkAll;
 week=wkKeys.includes(curW)?curW:wkKeys.reduce((a,b)=>Math.abs(b-curW)<Math.abs(a-curW)?b:a);
 const fWrap=document.getElementById('filters');
 function chips(wrap,list,get,set){list.forEach(([k,lab])=>{const b=document.createElement('button');b.textContent=lab;b.setAttribute('aria-pressed',k===get());
@@ -638,6 +640,7 @@ function renderDays(){
   document.getElementById('wLabel').innerHTML=`<b>Semaine ${week}</b><span>${m.getDate()} ${M[m.getMonth()]} – ${e.getDate()} ${M[e.getMonth()]}${week===curW?' · en cours':''}</span>`;
   document.getElementById('wPrev').disabled=week===wkKeys[0];document.getElementById('wNext').disabled=week===wkKeys[wkKeys.length-1];
   const today=new Date().getDay(),out=document.getElementById('days');out.innerHTML='';
+  if(WK_VAC[week]&&grp!=='perf'){fWrap.style.display='none';out.innerHTML=`<div class="soon"><h2>🎄 ${WK_VAC[week]} 🎄</h2><p>Pas de créneau club cette semaine.</p></div>`;return}
   const PERF=grp==='perf';
   fWrap.style.display=grp==='adulte'||PERF?'':'none';
   if(grp==='mms'||grp==='avenir'){renderJeunes(out,m,today);return}
