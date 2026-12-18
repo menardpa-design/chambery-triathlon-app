@@ -75,6 +75,7 @@ h3{font:700 1.1rem/1.2 var(--display);text-transform:uppercase;letter-spacing:.0
 .slot .var{display:inline-block;font:600 .7rem var(--body);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-right:6px}
 .slot b{display:block;font-weight:600}
 .slot summary{font-weight:600;cursor:pointer}
+.slot .matos{display:inline-block;margin-left:8px;font:600 .72rem var(--body);color:var(--muted);background:var(--chip);border-radius:999px;padding:1px 8px;vertical-align:.1em}
 .slot summary:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
 .slot pre{margin:8px 0 2px;white-space:pre-wrap;font:.9rem/1.45 var(--body);color:var(--fg)}
 .wk-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
@@ -635,6 +636,9 @@ function chips(wrap,list,get,set){list.forEach(([k,lab])=>{const b=document.crea
 chips(fWrap,[['all','Tous sports'],['swim','Natation'],['bike','Vélo'],['run','Course'],['other','Renfo']],()=>filter,k=>filter=k);
 document.getElementById('wPrev').onclick=()=>{const i=wkKeys.indexOf(week);if(i>0){week=wkKeys[i-1];renderDays()}};
 document.getElementById('wNext').onclick=()=>{const i=wkKeys.indexOf(week);if(i<wkKeys.length-1){week=wkKeys[i+1];renderDays()}};
+// Matériel nécessaire, déduit du texte de la séance (Paul, 2026-12-18 : « le matos à côté de chaque titre »).
+const MATOS=[['Palmes',/palmes?\b/i],['Plaquettes',/plaq/i],['Pull-buoy',/\bpull(?!-?over)|pullplaq/i],['Tuba',/\btuba\b/i],['Élastique',/[ée]lastique/i],['Home trainer',/home trainer|\bHT\b/]];
+const matos=x=>{const t0=(x||'').split('\n')[0],m=MATOS.filter(([n,r])=>r.test(x||'')&&!(n==='Home trainer'&&/home trainer/i.test(t0))).map(([n])=>n);return m.length?`<span class="matos">🎒 ${m.join(' · ')}</span>`:''};
 const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const SLOTORD={Matin:0,Midi:1,Soir:2,'':3},SPORTORD={swim:0,bike:1,run:2,other:3};
 function renderDays(){
@@ -647,7 +651,7 @@ function renderDays(){
     const vs=VAC_SLOTS.filter(v=>v.g===grp&&(!v.w||v.w===week)).map(v=>{const c=v.s==='swim'&&VAC_SWIM[`${v.g}-${week}-${v.d}`];return c?{...v,t:c.t,x:c.x,n:'Inscription obligatoire via le sondage.',closed:1}:v}).concat(VAC_AUTO.filter(v=>v.g===grp&&v.w===week).map(v=>({...v,auto:1,closed:1}))).sort((a,b)=>(a.d<0?9:(a.d+6)%7)-(b.d<0?9:(b.d+6)%7)||(a.auto||0)-(b.auto||0)||SPORTORD[a.s]-SPORTORD[b.s]),DN=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
     out.innerHTML=`<div class="soon"><h2>🎄 ${WK_VAC[week]} 🎄</h2><p>${vs.length?(vs.some(v=>v.auto)?'Créneaux encadrés et séances en autonomie :':'Seuls créneaux encadrés cette semaine :'):'Pas de créneau club cette semaine.'}</p></div>`+[...new Set(vs.map(v=>v.d))].map(d=>{const dv=vs.filter(v=>v.d===d),v=dv[0];
       const dd=new Date(m);dd.setDate(m.getDate()+(v.d+6)%7);
-      return `<div class="day${v.d===today&&week===curW?' today':''}"><h4>${v.d<0?'À placer dans la semaine':DN[v.d]+' '+dd.getDate()}</h4>${dv.map(v=>`<div class="slot" style="--c:var(${SPORT[v.s][1]})">${v.auto?'<div class="chg">Non encadrée</div><div class="sinfo"><span class="auto">En autonomie</span></div>':`<div class="sinfo"><time>${esc(v.h)}</time>${v.coach?`<span class="coach">${esc(v.coach)}</span>`:''}<span class="place">${esc(v.lieu)}</span>${v.n?`<span class="tbd" style="flex-basis:100%">${esc(v.n)}</span>`:''}</div>`}<div class="sh"><span class="tag">${SPORT[v.s][0]}</span>${v.grp?`<span class="lv">${esc(v.grp)}</span>`:''}</div>${v.x?`<details${v.closed?'':' open'}><summary>${esc(v.t)}</summary><pre>${esc(v.x)}</pre></details>`:`<b>${esc(v.t)}</b>`}</div>`).join('')}</div>`}).join('');
+      return `<div class="day${v.d===today&&week===curW?' today':''}"><h4>${v.d<0?'À placer dans la semaine':DN[v.d]+' '+dd.getDate()}</h4>${dv.map(v=>`<div class="slot" style="--c:var(${SPORT[v.s][1]})">${v.auto?'<div class="chg">Non encadrée</div><div class="sinfo"><span class="auto">En autonomie</span></div>':`<div class="sinfo"><time>${esc(v.h)}</time>${v.coach?`<span class="coach">${esc(v.coach)}</span>`:''}<span class="place">${esc(v.lieu)}</span>${v.n?`<span class="tbd" style="flex-basis:100%">${esc(v.n)}</span>`:''}</div>`}<div class="sh"><span class="tag">${SPORT[v.s][0]}</span>${v.grp?`<span class="lv">${esc(v.grp)}</span>`:''}</div>${v.x?`<details${v.closed?'':' open'}><summary>${esc(v.t)}${matos(v.t+'\n'+v.x)}</summary><pre>${esc(v.x)}</pre></details>`:`<b>${esc(v.t)}${matos(v.t)}</b>`}</div>`).join('')}</div>`}).join('');
     return}
   const PERF=grp==='perf';
   fWrap.style.display=grp==='adulte'||PERF?'':'none';
@@ -693,7 +697,7 @@ function renderDays(){
       const head=PERF&&!auto&&!ci.h&&!coach&&!where?'':auto?'<div class="sinfo"><span class="auto">En autonomie</span></div>':`<div class="sinfo">${ci.h?`<time>${esc(ci.h)}</time>`:'<span class="tbd">Horaire à préciser</span>'}${coach?`<span class="coach">${esc(coach)}</span>`:'<span class="tbd">Entraîneur à préciser</span>'}${where?`<span class="place">${esc(where)}</span>`:''}</div>`;
       const one=(p,i)=>{const lab=P.length>1?`<span class="var">Variante ${i+1}</span>`:'';const dist=p.dist?`<span class="dist">${esc(p.dist)}</span>`:'';
         if(!p.title)return '<span class="tbd">⌛ Séance en construction ⌛</span>';
-        return p.rest?`<details><summary>${lab}${esc(p.title)}${dist}</summary><pre>${esc(p.rest)}</pre></details>`:`<b>${lab}${esc(p.title)}${dist}</b>`};
+        const mt=matos(p.title+'\n'+p.rest);return p.rest?`<details><summary>${lab}${esc(p.title)}${dist}${mt}</summary><pre>${esc(p.rest)}</pre></details>`:`<b>${lab}${esc(p.title)}${dist}${mt}</b>`};
       return `<div class="slot${ch&&ch.off?' cancel':''}" style="--c:var(${SPORT[s.s][1]})">${chg}${head}<div class="sh"><span class="tag">${SPORT[s.s][0]}${s.slot?' · '+s.slot:''}</span>${lv}</div>${P.map(one).join('')}</div>`}).join('');
     if(isCur&&ORD.indexOf(d)<ti){if(!pastBox){pastBox=document.createElement('details');pastBox.className='pastdays';pastBox.innerHTML='<summary>Plus tôt cette semaine</summary>'}pastBox.appendChild(div)}else out.appendChild(div)});
   if(pastBox)out.appendChild(pastBox);
